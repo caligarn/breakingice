@@ -2,8 +2,9 @@
 
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { useMemo } from "react";
+import { FALLBACK_CONVEX_URL } from "./convexUrl";
 
-const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL;
+const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL || FALLBACK_CONVEX_URL;
 
 export default function ConvexClientProvider({
   children,

@@ -1,0 +1,93 @@
+# Provisions/deploys the Convex backend and bakes the (public) deployment URL
+# into the app, since the authoring sandbox has no egress to convex.dev.
+#
+# Credentials arrive as workflow_dispatch inputs, are masked from logs in the
+# first step, and are never written to the repository. GitHub does not expose
+# dispatch inputs through the UI or REST API after the run. Still, on a public
+# repo the durable home for these is Settings → Secrets → Actions; this
+# workflow prefers repo secrets (CONVEX_ACCESS_TOKEN / FAL_KEY) when they
+# exist and inputs are left blank.
+name: Convex Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      convex_token:
+        description: "Convex personal access token (blank → use CONVEX_ACCESS_TOKEN repo secret)"
+        required: false
+        default: ""
+      fal_key:
+        description: "fal.ai API key (blank → FAL_KEY repo secret, else mock mode)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: convex-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve and mask credentials
+        env:
+          INPUT_CONVEX_TOKEN: ${{ inputs.convex_token }}
+          INPUT_FAL_KEY: ${{ inputs.fal_key }}
+          SECRET_CONVEX_TOKEN: ${{ secrets.CONVEX_ACCESS_TOKEN }}
+          SECRET_FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: |
+          CONVEX_TOKEN="${INPUT_CONVEX_TOKEN:-$SECRET_CONVEX_TOKEN}"
+          FAL="${INPUT_FAL_KEY:-$SECRET_FAL_KEY}"
+          if [ -z "$CONVEX_TOKEN" ]; then
+            echo "No Convex token provided (input or CONVEX_ACCESS_TOKEN secret)." >&2
+            exit 1
+          fi
+          echo "::add-mask::$CONVEX_TOKEN"
+          [ -n "$FAL" ] && echo "::add-mask::$FAL"
+          echo "CONVEX_OVERRIDE_ACCESS_TOKEN=$CONVEX_TOKEN" >> "$GITHUB_ENV"
+          echo "FAL_KEY_VALUE=$FAL" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Provision Convex project (idempotent)
+        run: |
+          npx convex dev --once --configure existing --project breakingice \
+            --dev-deployment cloud --typecheck disable \
+          || npx convex dev --once --configure new --project breakingice \
+            --dev-deployment cloud --typecheck disable
+
+      - name: Deploy to production
+        run: |
+          npx convex deploy -y --typecheck disable \
+            --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL \
+            --cmd "node scripts/capture-url.cjs"
+
+      - name: Set FAL_KEY on the production deployment
+        if: env.FAL_KEY_VALUE != ''
+        run: npx convex env set --prod FAL_KEY "$FAL_KEY_VALUE"
+
+      - name: Bake deployment URL into the app and push
+        run: |
+          node scripts/set-convex-url.cjs "$(cat prod_url.txt)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/convexUrl.ts convex/_generated
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Configure production Convex deployment URL"
+            git push
+          fi
+
+      - name: Smoke test production (real generation if FAL_KEY set)
+        run: node scripts/smoke.mjs "$(cat prod_url.txt)"
