@@ -8,11 +8,6 @@
  * @module
  */
 
-import type {
-  ApiFromModules,
-  FilterApi,
-  FunctionReference,
-} from "convex/server";
 import type * as canvas_events from "../canvas/events.js";
 import type * as canvas_frames from "../canvas/frames.js";
 import type * as canvas_generate from "../canvas/generate.js";
@@ -26,14 +21,12 @@ import type * as relay_events from "../relay/events.js";
 import type * as relay_generate from "../relay/generate.js";
 import type * as relay_shots from "../relay/shots.js";
 
-/**
- * A utility for referencing Convex functions in your app's API.
- *
- * Usage:
- * ```js
- * const myFunctionReference = api.myModule.myFunction;
- * ```
- */
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
+
 declare const fullApi: ApiFromModules<{
   "canvas/events": typeof canvas_events;
   "canvas/frames": typeof canvas_frames;
@@ -48,11 +41,31 @@ declare const fullApi: ApiFromModules<{
   "relay/generate": typeof relay_generate;
   "relay/shots": typeof relay_shots;
 }>;
+
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
 export declare const api: FilterApi<
   typeof fullApi,
   FunctionReference<any, "public">
 >;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
 export declare const internal: FilterApi<
   typeof fullApi,
   FunctionReference<any, "internal">
 >;
+
+export declare const components: {};
