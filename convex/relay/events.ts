@@ -2,7 +2,13 @@ import { mutation, query } from "../_generated/server";
 import { v, ConvexError } from "convex/values";
 import { generateCode, normalizeCode } from "../lib/codes";
 import { generateKey } from "../lib/keys";
-import { selectBeats, DEFAULT_CHARACTER, MAX_GROUPS, MIN_GROUPS } from "./beats";
+import {
+  selectBeats,
+  DEFAULT_CHARACTER,
+  DEFAULT_STYLE,
+  MAX_GROUPS,
+  MIN_GROUPS,
+} from "./beats";
 import { FAL_MODELS } from "../lib/fal";
 
 export const createEvent = mutation({
@@ -32,10 +38,10 @@ export const createEvent = mutation({
       code,
       title: args.title.trim() || "Storyboard Relay",
       characterDesc: (args.characterDesc ?? "").trim() || DEFAULT_CHARACTER,
-      stylePreset: args.stylePreset ?? "pencil sketch storyboard",
+      stylePreset: args.stylePreset ?? DEFAULT_STYLE,
       status: "active",
       maxRegens: args.maxRegens ?? 3,
-      falModel: args.falModel ?? FAL_MODELS.fluxSchnell,
+      falModel: args.falModel ?? FAL_MODELS.zImageTurbo,
       hostKey,
     });
     for (const slot of selectBeats(args.groupCount)) {

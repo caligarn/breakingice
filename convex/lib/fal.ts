@@ -15,6 +15,7 @@ import type { ActionCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 
 export const FAL_MODELS = {
+  zImageTurbo: "fal-ai/z-image/turbo",
   fluxSchnell: "fal-ai/flux/schnell",
   fluxDev: "fal-ai/flux/dev",
   seedreamEdit: "fal-ai/bytedance/seedream/v4/edit",

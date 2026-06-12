@@ -4,21 +4,16 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-
-const STYLE_PRESETS = [
-  "pencil sketch storyboard",
-  "cinematic concept art",
-  "Ghibli-style watercolor",
-  "noir ink",
-];
+// Pure TS module (no Convex imports) — safe to share with the client so the
+// form and the backend agree on one canonical character and style list.
+import { STYLE_PRESETS, DEFAULT_CHARACTER } from "@/convex/relay/beats";
+import { FAL_MODELS } from "@/convex/lib/fal";
 
 const MODELS = [
-  { id: "fal-ai/flux/schnell", label: "Flux schnell (fast, pennies per event)" },
-  { id: "fal-ai/flux/dev", label: "Flux dev (higher quality for projection)" },
+  { id: FAL_MODELS.zImageTurbo, label: "Z-Image Turbo (default — fast, ~$0.005/frame)" },
+  { id: FAL_MODELS.fluxSchnell, label: "Flux schnell" },
+  { id: FAL_MODELS.fluxDev, label: "Flux dev (slower, higher fidelity)" },
 ];
-
-const DEFAULT_CHARACTER =
-  "a small white bunny rabbit with one floppy ear and a red bandana";
 
 export default function CreateRelayPage() {
   const router = useRouter();
@@ -26,8 +21,8 @@ export default function CreateRelayPage() {
   const [title, setTitle] = useState("");
   const [groupCount, setGroupCount] = useState(8);
   const [characterDesc, setCharacterDesc] = useState(DEFAULT_CHARACTER);
-  const [stylePreset, setStylePreset] = useState(STYLE_PRESETS[0]);
-  const [falModel, setFalModel] = useState(MODELS[0].id);
+  const [stylePreset, setStylePreset] = useState<string>(STYLE_PRESETS[0].value);
+  const [falModel, setFalModel] = useState<string>(MODELS[0].id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -106,7 +101,7 @@ export default function CreateRelayPage() {
             onChange={(e) => setStylePreset(e.target.value)}
           >
             {STYLE_PRESETS.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s.label} value={s.value}>{s.label}</option>
             ))}
           </select>
         </div>

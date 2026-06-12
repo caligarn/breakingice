@@ -115,21 +115,54 @@ export function nextBeat(existingArcOrders: number[]): BeatSlot {
   };
 }
 
-// Locked prompt prefix (PRD §6.3) — groups can never alter character/style.
+// Locked prompt prefix (PRD §6.3) — groups only ever write the scene. The
+// style and the canonical character description are injected server-side on
+// every generation and re-asserted as invariant, so no group prompt can
+// redesign the hero.
 export function composeShotPrompt(
   stylePreset: string,
   characterDesc: string,
   groupPrompt: string
 ): string {
-  return `Storyboard frame, ${stylePreset}, featuring ${characterDesc}. Scene: ${groupPrompt}`;
+  return (
+    `Storyboard frame, ${stylePreset}. ` +
+    `The hero of every frame is ${characterDesc} — always this exact character, ` +
+    `with identical design, colors, and outfit in every shot. ` +
+    `Scene: ${groupPrompt}`
+  );
 }
 
+// Preset labels are what facilitators pick; the values are fuller style
+// strings, because short phrases let the model drift across the 8–20 frames
+// that different groups generate blind.
 export const STYLE_PRESETS = [
-  "pencil sketch storyboard",
-  "cinematic concept art",
-  "Ghibli-style watercolor",
-  "noir ink",
+  {
+    label: "anime watercolor",
+    value:
+      "soft anime watercolor illustration, delicate ink linework, pastel " +
+      "color washes, gentle natural lighting, clean expressive character art",
+  },
+  {
+    label: "pencil sketch storyboard",
+    value:
+      "rough graphite pencil storyboard sketch, loose expressive linework, " +
+      "monochrome with light gray washes",
+  },
+  {
+    label: "cinematic concept art",
+    value: "cinematic concept art, painterly, dramatic lighting, wide film framing",
+  },
+  {
+    label: "noir ink",
+    value: "high-contrast noir ink illustration, bold black shadows, dramatic chiaroscuro",
+  },
 ] as const;
 
+export const DEFAULT_STYLE = STYLE_PRESETS[0].value;
+
+// The canonical rabbit. Specific on purpose: body shape, eyes, ear pose, and
+// outfit are what keep independently generated frames reading as one hero.
 export const DEFAULT_CHARACTER =
-  "a small white bunny rabbit with one floppy ear and a red bandana";
+  "a small white bunny rabbit with a round compact body, short fluffy tail, " +
+  "large dark expressive eyes, one floppy left ear and one upright right ear, " +
+  "and a red bandana tied around its neck";
