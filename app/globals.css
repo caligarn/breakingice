@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-ink text-bone font-body antialiased;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-bone/20 bg-bone/5 px-4 py-3 text-bone
+      placeholder:text-bone/30 focus:border-gold/60 focus:outline-none;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3
+      font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn bg-bone text-ink hover:bg-gold;
+  }
+  .btn-ghost {
+    @apply btn border border-bone/25 text-bone hover:border-gold/60 hover:text-gold;
+  }
+  .card {
+    @apply rounded-2xl border border-bone/10 bg-bone/[0.04] p-6;
+  }
+  .label {
+    @apply mb-1.5 block text-sm uppercase tracking-wider text-bone/50;
+  }
+}
+
+/* Hide scrollbar on projector history strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

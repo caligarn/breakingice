@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# convex local state (generated types ARE committed so Vercel builds work)
+.convex/
+
+# env — FAL_KEY lives in Convex env, NEXT_PUBLIC_CONVEX_URL in Vercel/.env.local
+.env
+.env.local
+.env*.local
+
+# misc
+.DS_Store
+*.tsbuildinfo
